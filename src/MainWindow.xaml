@@ -20,7 +20,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                         <Path x:Name="Brand" Data="{StaticResource Mark}" Style="{StaticResource Glyph}"
                               StrokeThickness="3" Stroke="{StaticResource Accent}" Margin="11,1,10,0"/>
-                        <Button x:Name="BackButton" AutomationProperties.Name="Zurück" ToolTip="Zurück"
+                        <Button x:Name="BackButton" AutomationProperties.Name="{Binding Back}" ToolTip="{Binding Back}"
                                 Style="{StaticResource ToolButton}" Margin="1,0,5,0" Visibility="Collapsed" Click="ToggleSettings">
                             <Path Data="{StaticResource Back}" Style="{StaticResource Glyph}" Margin="-6,0,0,0"/>
                         </Button>
@@ -29,11 +29,11 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,1,0">
                         <Button x:Name="SettingsButton" Style="{StaticResource ToolButton}" Click="ToggleSettings"
-                                ToolTip="Einstellungen" AutomationProperties.Name="Einstellungen">
+                                ToolTip="{Binding Settings}" AutomationProperties.Name="{Binding Settings}">
                             <Path Data="{StaticResource Gear}" Style="{StaticResource Glyph}"/>
                         </Button>
                         <Button x:Name="HideButton" Style="{StaticResource ToolButton}" Click="HideMixer"
-                                ToolTip="In den Infobereich" AutomationProperties.Name="In den Infobereich">
+                                ToolTip="{Binding Hide}" AutomationProperties.Name="{Binding Hide}">
                             <Path Data="{StaticResource Close}" Style="{StaticResource Glyph}"/>
                         </Button>
                     </StackPanel>
@@ -48,39 +48,48 @@
                         <StackPanel x:Name="AppHost"/>
                     </ScrollViewer>
                     <TextBlock x:Name="EmptyMessage" Margin="10,12,10,15" HorizontalAlignment="Center"
-                               Foreground="{StaticResource Subtle}" Text="Keine Wiedergabe"/>
+                               Foreground="{StaticResource Subtle}"/>
                 </StackPanel>
                 <ScrollViewer x:Name="SettingsPage" MaxHeight="540" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="Collapsed">
                     <StackPanel Margin="10,0,8,2">
+                        <Grid Height="42" Margin="0,0,0,6">
+                            <TextBlock Text="{Binding Language}" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <RadioButton x:Name="English" Content="English" Language="en" Style="{StaticResource LanguageOption}"
+                                             Checked="ChangeLanguage" Margin="0,0,4,0"/>
+                                <RadioButton x:Name="German" Content="Deutsch" Language="de" Style="{StaticResource LanguageOption}"
+                                             Checked="ChangeLanguage"/>
+                            </StackPanel>
+                        </Grid>
                         <Grid Height="32">
                             <TextBlock Text="Hotkeys" Foreground="{StaticResource Subtle}" FontSize="12"
                                        FontFamily="{StaticResource StrongFace}" VerticalAlignment="Center"/>
                             <Button x:Name="AddButton" HorizontalAlignment="Right" Style="{StaticResource ToolButton}"
-                                    Click="AddProgram" AutomationProperties.Name="App hinzufügen" ToolTip="App hinzufügen">
+                                    Click="AddProgram" AutomationProperties.Name="{Binding AddApp}" ToolTip="{Binding AddApp}">
                                 <Path Style="{StaticResource Glyph}" Data="{StaticResource Add}"/>
                             </Button>
                         </Grid>
                         <StackPanel x:Name="MappingList" Margin="0,1,0,4"/>
                         <Border Background="{StaticResource Line}" Height="1" Margin="0,7,0,9"/>
                         <Grid Height="42">
-                            <TextBlock VerticalAlignment="Center" Text="Schrittweite"/>
+                            <TextBlock VerticalAlignment="Center" Text="{Binding StepSize}"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button x:Name="Lower" Style="{StaticResource ToolButton}" Click="ChangeStep"
-                                        AutomationProperties.Name="Kleinere Schritte">
+                                        AutomationProperties.Name="{Binding SmallerSteps}">
                                     <Path Data="{StaticResource Minus}" Style="{StaticResource Glyph}" />
                                 </Button>
                                 <TextBlock x:Name="StepLabel" TextAlignment="Center" Width="42" VerticalAlignment="Center"/>
                                 <Button x:Name="Higher" Style="{StaticResource ToolButton}" Click="ChangeStep"
-                                        AutomationProperties.Name="Größere Schritte">
+                                        AutomationProperties.Name="{Binding LargerSteps}">
                                     <Path Data="{StaticResource Add}" Style="{StaticResource Glyph}"/>
                                 </Button>
                             </StackPanel>
                         </Grid>
                         <Grid Height="42">
-                            <TextBlock VerticalAlignment="Center" Text="Mit Windows starten"/>
+                            <TextBlock VerticalAlignment="Center" Text="{Binding StartWithWindows}"/>
                             <CheckBox x:Name="AutoStart" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                      AutomationProperties.Name="Mit Windows starten" Cursor="Hand" Margin="0,0,5,0" Click="ChangeAutostart">
+                                      AutomationProperties.Name="{Binding StartWithWindows}" Cursor="Hand" Margin="0,0,5,0" Click="ChangeAutostart">
                                 <CheckBox.Template>
                                     <ControlTemplate TargetType="CheckBox">
                                         <Border x:Name="Toggle" Background="#464B55" Height="21" Width="37" CornerRadius="11">
@@ -102,11 +111,11 @@
                             </CheckBox>
                         </Grid>
                         <Grid Height="42">
-                            <TextBlock VerticalAlignment="Center" Text="Helium-Tabs"/>
+                            <TextBlock VerticalAlignment="Center" Text="{Binding HeliumTabs}"/>
                             <Button x:Name="HeliumButton" Click="OpenExtension" HorizontalAlignment="Right" Padding="8,4,5,4"
-                                    AutomationProperties.Name="Helium-Erweiterung öffnen">
+                                    AutomationProperties.Name="{Binding OpenExtension}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock x:Name="BridgeStatus" Text="Erweiterung" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="BridgeStatus" FontSize="12" VerticalAlignment="Center"/>
                                     <Path Data="{StaticResource External}" Style="{StaticResource Glyph}"/>
                                 </StackPanel>
                             </Button>

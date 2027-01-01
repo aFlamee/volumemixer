@@ -16,7 +16,7 @@ Partial Public Class MainWindow
     Private Sub ShowSettings(show As Boolean)
         CancelCapture()
         Notice.Visibility = Visibility.Collapsed
-        Heading.Text = If(show, "Einstellungen", "Mixer")
+        Heading.Text = If(show, ui.Settings, "Mixer")
         SettingsPage.Visibility = If(show, Visibility.Visible, Visibility.Collapsed)
         MixerPage.Visibility = If(show, Visibility.Collapsed, Visibility.Visible)
         BackButton.Visibility = SettingsPage.Visibility
@@ -31,6 +31,17 @@ Partial Public Class MainWindow
         End If
     End Sub
 
+    Private Sub ChangeLanguage(sender As Object, e As RoutedEventArgs)
+        CancelCapture()
+        Dim selected = If(sender Is German, "de", "en")
+        If prefs.Language = selected Then Return
+        prefs.Language = selected
+        ApplyLanguage()
+        UpdateTrayText()
+        RenderChannels()
+        SaveSettings()
+    End Sub
+
     Private Function Catalog() As List(Of Channel)
         Dim defaults = {New Channel(Channel.Master, "System"), New Channel("spotify", "Spotify"),
                         New Channel("discord", "Discord"), New Channel("helium", "Helium")}
@@ -42,7 +53,7 @@ Partial Public Class MainWindow
     End Function
 
     Private Sub RenderSettings(Optional force As Boolean = False)
-        StepLabel.Text = prefs.StepSize.ToString() & " %"
+        StepLabel.Text = ui.Percent(prefs.StepSize)
         Lower.IsEnabled = prefs.StepSize > 1
         Higher.IsEnabled = prefs.StepSize < 10
         Dim apps = Catalog()
@@ -51,15 +62,16 @@ Partial Public Class MainWindow
         lastCatalog = names
         MappingList.Children.Clear()
         For Each app In apps
+            Dim label = ui.DisplayName(app.Id, app.Name)
             Dim mapping = FindBinding(app.Id)
             Dim row As New DockPanel With {.Height = 46}
             Dim image As New Image With {.Width = 23, .Height = 23, .Source = Logo(app), .Margin = New Thickness(0, 0, 12, 0)}
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality)
             row.Children.Add(image)
             Dim clear As New Button With {.Style = DirectCast(FindResource("ToolButton"), Style), .Content = Glyph("Close", 0.6),
-                                          .ToolTip = "Belegung löschen", .Visibility = If(mapping Is Nothing, Visibility.Hidden, Visibility.Visible)}
+                                          .ToolTip = ui.ClearHotkey, .Visibility = If(mapping Is Nothing, Visibility.Hidden, Visibility.Visible)}
             DockPanel.SetDock(clear, Dock.Right)
-            AutomationProperties.SetName(clear, app.Name & " löschen")
+            AutomationProperties.SetName(clear, label & " " & ui.ClearHotkey)
             AddHandler clear.Click, Sub() RemoveMapping(app.Id)
             row.Children.Add(clear)
             Dim assign As New Button With {.Tag = app, .Background = ColorBrush("Quiet"), .MinWidth = 80, .Height = 30,
@@ -67,20 +79,20 @@ Partial Public Class MainWindow
                                            .Margin = New Thickness(6, 0, 3, 0), .Foreground = ColorBrush("Ink")}
             DockPanel.SetDock(assign, Dock.Right)
             If mapping IsNot Nothing Then
-                assign.Content = ShortcutView(mapping, True)
+                assign.Content = ShortcutView(mapping, True, ui.ControlKey)
                 If hotkeys.Conflicts.Contains(app.Id) Then
                     assign.Foreground = ColorBrush("Warning")
-                    assign.ToolTip = "Bereits belegt"
+                    assign.ToolTip = ui.InUse
                 End If
             Else
                 assign.Content = Glyph("Add", 0.7)
             End If
-            AutomationProperties.SetName(assign, app.Name & " " & If(mapping?.Shortcut, "Hotkey"))
+            AutomationProperties.SetName(assign, label & " " & If(mapping?.Shortcut(ui.ControlKey), "Hotkey"))
             AutomationProperties.SetAutomationId(assign, "key-" & app.Id)
             AddHandler assign.Click, AddressOf Learn
             row.Children.Add(assign)
-            row.Children.Add(New TextBlock With {.Text = app.Name, .VerticalAlignment = VerticalAlignment.Center,
-                                                  .TextTrimming = TextTrimming.CharacterEllipsis, .ToolTip = app.Name})
+            row.Children.Add(New TextBlock With {.Text = label, .VerticalAlignment = VerticalAlignment.Center,
+                                                  .TextTrimming = TextTrimming.CharacterEllipsis, .ToolTip = label})
             MappingList.Children.Add(row)
         Next
     End Sub
@@ -99,7 +111,7 @@ Partial Public Class MainWindow
         End If
         capturing = button
         capturing.Focus()
-        capturing.Content = "Taste drücken"
+        capturing.Content = ui.PressKey
         capturing.BorderBrush = ColorBrush("Accent")
         capturing.Foreground = ColorBrush("Accent")
         hotkeys.Bind(Array.Empty(Of Binding)())
@@ -136,20 +148,20 @@ Partial Public Class MainWindow
         If e.IsRepeat OrElse (code >= 160 AndAlso code <= 165) OrElse code = 91 OrElse code = 92 Then Return
         Dim modifiers = Keyboard.Modifiers
         If Not Binding.CanAssign(code, modifiers) Then
-            capturing.Content = "Andere Taste"
+            capturing.Content = ui.TryAnotherKey
             Return
         End If
         Dim replacement As New Binding With {.Id = app.Id, .Name = app.Name, .KeyCode = code, .Modifiers = modifiers}
         Dim updated = prefs.Bindings.Where(Function(b) b.Id <> app.Id).ToList()
         If updated.Any(Function(b) b.KeyCode = code AndAlso b.Modifiers = modifiers) Then
-            capturing.Content = "Bereits belegt"
+            capturing.Content = ui.InUse
             Return
         End If
         updated.Add(replacement)
         hotkeys.Bind(updated)
         If hotkeys.Conflicts.Contains(app.Id) Then
             hotkeys.Bind(Array.Empty(Of Binding)())
-            capturing.Content = "Bereits belegt"
+            capturing.Content = ui.InUse
             Return
         End If
         prefs.Bindings = updated
@@ -172,7 +184,7 @@ Partial Public Class MainWindow
     Private Sub AddProgram(sender As Object, e As RoutedEventArgs)
         CancelCapture()
         Dim picker As New Microsoft.Win32.OpenFileDialog With {
-            .Title = "App hinzufügen", .Filter = "Anwendungen (*.exe)|*.exe", .CheckFileExists = True}
+            .Title = ui.AddApp, .Filter = ui.AppFilter, .CheckFileExists = True}
         If picker.ShowDialog(Me) <> True Then Return
         Dim id = IO.Path.GetFileNameWithoutExtension(picker.FileName).ToLowerInvariant()
         Dim label = IO.Path.GetFileNameWithoutExtension(picker.FileName)
@@ -200,7 +212,7 @@ Partial Public Class MainWindow
         Catch ex As Exception When TypeOf ex Is UnauthorizedAccessException OrElse
                                     TypeOf ex Is Security.SecurityException OrElse TypeOf ex Is IO.IOException
             AutoStart.IsChecked = False
-            ShowNotice("Autostart nicht verfügbar")
+            ShowNotice(ui.StartupUnavailable)
         End Try
     End Sub
 
@@ -212,7 +224,7 @@ Partial Public Class MainWindow
             Process.Start(New ProcessStartInfo(folder) With {.UseShellExecute = True})
         Catch ex As Exception When TypeOf ex Is UnauthorizedAccessException OrElse TypeOf ex Is IO.IOException OrElse
                                     TypeOf ex Is Security.SecurityException OrElse TypeOf ex Is ComponentModel.Win32Exception
-            ShowNotice("Erweiterung nicht verfügbar")
+            ShowNotice(ui.ExtensionUnavailable)
         End Try
     End Sub
 End Class

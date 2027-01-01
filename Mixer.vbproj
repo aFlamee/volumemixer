@@ -13,15 +13,15 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Mixer</AssemblyName>
     <Product>Mixer</Product>
-    <Description>Lautstärkemixer für Windows</Description>
-    <Version>1.1.0</Version>
+    <Description>Volume Mixer for Windows</Description>
+    <Version>1.2.0</Version>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
     <Resource Include="assets\*.ttf" />
     <Resource Include="assets\mixer.ico" />
-    <EmbeddedResource Include="helium\*" LogicalName="Helium.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="helium\**\*" LogicalName="Helium.%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="assets\*.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Compile Remove="tests\**\*.vb" />
     <InternalsVisibleTo Include="Mixer.Checks" />

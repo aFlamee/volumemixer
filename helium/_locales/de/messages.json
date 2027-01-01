@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Mixer für Helium" },
+  "description": { "message": "Lautstärke einzelner Tabs im Windows-Mixer regeln." },
+  "connect": { "message": "Mixer verbinden" }
+}

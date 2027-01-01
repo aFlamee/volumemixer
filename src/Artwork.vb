@@ -19,7 +19,7 @@ Friend Module Artwork
             .LayoutTransform = New ScaleTransform(size, size)}
     End Function
 
-    Public Function ShortcutView(mapping As Binding, detailed As Boolean) As FrameworkElement
+    Public Function ShortcutView(mapping As Binding, detailed As Boolean, controlKey As String) As FrameworkElement
         Dim row As New StackPanel With {.Orientation = Orientation.Horizontal}
         If mapping.Caption <> mapping.Shortcut Then
             Dim symbols = {"M11 6 A5 5 0 1 1 1 6 A5 5 0 1 1 11 6", "M6 1 L11.5 10.5 H.5 Z",
@@ -34,7 +34,7 @@ Friend Module Artwork
             row.Children.Add(shape)
         End If
         If detailed OrElse row.Children.Count = 0 Then
-            row.Children.Add(New TextBlock With {.Text = mapping.Shortcut, .FontSize = If(detailed, 12.0, 10.5),
+            row.Children.Add(New TextBlock With {.Text = mapping.Shortcut(controlKey), .FontSize = If(detailed, 12.0, 10.5),
                                                  .VerticalAlignment = VerticalAlignment.Center})
         End If
         Return row

@@ -1,4 +1,5 @@
 Imports System.IO
+Imports System.Text.Json
 Imports System.Windows.Input
 Imports System.Windows.Threading
 Imports NAudio.CoreAudioApi
@@ -29,6 +30,7 @@ Module AudioChecks
         Dim keys = New Preferences().Bindings
         Check(keys.Select(Function(b) b.KeyCode).SequenceEqual({124, 125, 126, 127}), "F13 to F16")
         Check(keys.Select(Function(b) b.Caption).SequenceEqual({"○", "△", "□", "×"}), "Keychron symbols")
+        CheckLanguage()
         CheckSlider()
         If args.Contains("--no-audio") Then Return
         Dim folder = Directory.CreateTempSubdirectory("Mixer-Checks-")
@@ -37,6 +39,19 @@ Module AudioChecks
         Finally
             If Not folder.EnumerateFileSystemInfos().Any() Then folder.Delete()
         End Try
+    End Sub
+
+    Private Sub CheckLanguage()
+        Dim prefs = JsonSerializer.Deserialize(Of Preferences)("{""StepSize"":5}")
+        Dim english As New UiText(prefs.Language)
+        Check(prefs.Language = "en" AndAlso english.Settings = "Settings", "Older settings default to English")
+        prefs.Language = "de"
+        Dim saved = JsonSerializer.Serialize(prefs, New JsonSerializerOptions With {.IgnoreReadOnlyProperties = True})
+        Dim restored = JsonSerializer.Deserialize(Of Preferences)(saved)
+        Dim german As New UiText(restored.Language)
+        Check(german.Settings = "Einstellungen" AndAlso restored.StepSize = 5, "German and step size survive reload")
+        Check(english.DisplayName(Channel.Sounds, "Systemtöne") = "System sounds" AndAlso
+              german.DisplayName("tab:8", "System sounds") = "System sounds", "Translate system sounds by ID only")
     End Sub
 
     Private Sub CheckSlider()

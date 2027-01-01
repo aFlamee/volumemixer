@@ -10,20 +10,26 @@ Partial Public Class MainWindow
     Inherits Window
 
     Private ReadOnly prefs As Preferences = Preferences.Load()
+    Private ui As UiText
     Private ReadOnly engine As New AudioEngine()
     Private ReadOnly browser As New Helium()
     Private ReadOnly rows As New Dictionary(Of String, MixRow)
     Private ReadOnly noticeTimer As New DispatcherTimer With {.Interval = TimeSpan.FromSeconds(4)}
     Private audioChannels As New List(Of Channel)
     Private tabChannels As New List(Of Channel)
+    Private browserConnected As Boolean
     Private target As String = Channel.Master
     Private hotkeys As Hotkeys
     Private tray As Forms.NotifyIcon
+    Private ReadOnly openItem As New Forms.ToolStripMenuItem()
+    Private ReadOnly settingsItem As New Forms.ToolStripMenuItem()
+    Private ReadOnly quitItem As New Forms.ToolStripMenuItem()
     Private handle As IntPtr
     Private quitting As Boolean
 
     Public Sub New()
         InitializeComponent()
+        ApplyLanguage()
         AddHandler IsVisibleChanged, Sub()
                                          If IsVisible Then RenderChannels()
                                      End Sub
@@ -33,35 +39,50 @@ Partial Public Class MainWindow
                                      End Sub
     End Sub
 
+    Private Sub ApplyLanguage()
+        ui = New UiText(prefs.Language)
+        DataContext = ui
+        Language = Markup.XmlLanguage.GetLanguage(prefs.Language)
+        English.IsChecked = prefs.Language = "en"
+        German.IsChecked = prefs.Language = "de"
+        Heading.Text = If(SettingsPage.Visibility = Visibility.Visible, ui.Settings, "Mixer")
+        BridgeStatus.Text = If(browserConnected, ui.Connected, ui.Extension)
+        openItem.Text = ui.OpenMixer
+        settingsItem.Text = ui.Settings
+        quitItem.Text = ui.Quit
+        Notice.Visibility = Visibility.Collapsed
+        lastCatalog = Nothing
+    End Sub
+
     Private Sub Ready(sender As Object, e As EventArgs)
         handle = New WindowInteropHelper(Me).Handle
         hotkeys = New Hotkeys(handle)
         AddHandler hotkeys.Selected, Sub(id) SelectTarget(If(target = id, Channel.Master, id))
         AddHandler hotkeys.VolumeCommand, AddressOf TurnKnob
         hotkeys.Bind(prefs.Bindings)
-        If hotkeys.Conflicts.Any() Then ShowNotice("Hotkey bereits belegt")
+        If hotkeys.Conflicts.Any() Then ShowNotice(ui.HotkeyConflict)
         SetupTray()
         AddHandler engine.Changed, AddressOf AudioUpdated
-        AddHandler engine.BoostUnavailable, Sub() ShowNotice("Verstärkung nicht verfügbar")
+        AddHandler engine.BoostUnavailable, Sub() ShowNotice(ui.BoostUnavailable)
         engine.Start()
         AddHandler browser.Changed, AddressOf TabsUpdated
-        AddHandler browser.BoostUnavailable, Sub() ShowNotice("Dieser Tab unterstützt keine Verstärkung")
+        AddHandler browser.BoostUnavailable, Sub() ShowNotice(ui.TabBoostUnavailable)
         If Helium.Registered Then browser.Start()
         Reposition()
     End Sub
 
     Private Sub SetupTray()
         Dim menu As New Forms.ContextMenuStrip()
-        menu.Items.Add("Mixer öffnen", Nothing, Sub() Restore())
-        menu.Items.Add("Einstellungen", Nothing, Sub()
-                                                    Restore()
-                                                    ShowSettings(True)
-                                                End Sub)
-        menu.Items.Add(New Forms.ToolStripSeparator())
-        menu.Items.Add("Beenden", Nothing, Sub()
-                                               quitting = True
-                                               Close()
-                                           End Sub)
+        menu.Items.AddRange(New Forms.ToolStripItem() {openItem, settingsItem, New Forms.ToolStripSeparator(), quitItem})
+        AddHandler openItem.Click, Sub() Restore()
+        AddHandler settingsItem.Click, Sub()
+                                           Restore()
+                                           ShowSettings(True)
+                                       End Sub
+        AddHandler quitItem.Click, Sub()
+                                       quitting = True
+                                       Close()
+                                   End Sub
         Using iconStream = Application.GetResourceStream(New Uri("pack://application:,,,/assets/mixer.ico")).Stream
             tray = New Forms.NotifyIcon With {.Text = "Mixer", .Icon = New System.Drawing.Icon(iconStream, 32, 32),
                                              .ContextMenuStrip = menu, .Visible = True}
@@ -83,7 +104,8 @@ Partial Public Class MainWindow
 
     Private Sub TabsUpdated(channels As List(Of Channel), connected As Boolean)
         tabChannels = channels
-        BridgeStatus.Text = If(connected, "Verbunden", "Erweiterung")
+        browserConnected = connected
+        BridgeStatus.Text = If(connected, ui.Connected, ui.Extension)
         SourcesChanged()
     End Sub
 
@@ -141,25 +163,29 @@ Partial Public Class MainWindow
                 parent.Children.Insert(position, row)
             End If
             row.StepSize = prefs.StepSize
-            row.Display(app, app.Id = target, FindBinding(app.Id), FindChannel(app.Id) IsNot Nothing)
+            row.Display(app, app.Id = target, FindBinding(app.Id), FindChannel(app.Id) IsNot Nothing, ui)
         Next
-        EmptyMessage.Text = If(master Is Nothing, "Kein Ausgabegerät", "Keine Wiedergabe")
+        EmptyMessage.Text = If(master Is Nothing, ui.NoDevice, ui.NoPlayback)
         EmptyMessage.Visibility = If(current.Count = 1, Visibility.Visible, Visibility.Collapsed)
         If SettingsPage.Visibility = Visibility.Visible AndAlso capturing Is Nothing Then RenderSettings()
     End Sub
 
     Private Sub SelectTarget(id As String)
         If Not hotkeys.RouteVolume(id <> Channel.Master) Then
-            ShowNotice("Lautstärketasten bereits belegt")
+            ShowNotice(ui.VolumeConflict)
             Return
         End If
         target = id
-        Dim title = If(FindChannel(id)?.Name, FindBinding(id)?.Name)
-        Dim tip = If(id = Channel.Master, "Mixer", "Mixer · " & title)
-        tray.Text = tip.Substring(0, Math.Min(63, tip.Length))
+        UpdateTrayText()
         If Not IsVisible Then Return
         RenderChannels()
         If rows.ContainsKey(id) Then rows(id).BringIntoView()
+    End Sub
+
+    Private Sub UpdateTrayText()
+        Dim title = ui.DisplayName(target, If(FindChannel(target)?.Name, FindBinding(target)?.Name))
+        Dim tip = If(target = Channel.Master, "Mixer", "Mixer · " & title)
+        tray.Text = tip.Substring(0, Math.Min(63, tip.Length))
     End Sub
 
     Private Sub TurnKnob(direction As Integer)
@@ -188,7 +214,7 @@ Partial Public Class MainWindow
         Dim list = If(app.IsTab, tabChannels, audioChannels)
         list(list.IndexOf(app)) = updated
         If IsVisible AndAlso rows.ContainsKey(app.Id) Then
-            rows(app.Id).Display(updated, target = app.Id, FindBinding(app.Id), True)
+            rows(app.Id).Display(updated, target = app.Id, FindBinding(app.Id), True, ui)
         End If
         If app.IsTab Then
             browser.Adjust(updated, volume, muted)
@@ -205,7 +231,7 @@ Partial Public Class MainWindow
     End Sub
 
     Private Sub SaveSettings()
-        If Not prefs.Save() Then ShowNotice("Speichern fehlgeschlagen")
+        If Not prefs.Save() Then ShowNotice(ui.SaveFailed)
     End Sub
 
     Private Sub MoveWindow(sender As Object, e As MouseButtonEventArgs)

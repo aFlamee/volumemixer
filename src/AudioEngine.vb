@@ -128,7 +128,7 @@ Friend NotInheritable Class AudioEngine
                             Continue For
                         End If
                         Dim app = If(control.IsSystemSoundsSession,
-                                     New Channel(Channel.Sounds, "Systemtöne"),
+                                     New Channel(Channel.Sounds, "System sounds"),
                                      Channel.FromProcess(control.GetProcessID, control.GetSessionIdentifier))
                         If app Is Nothing OrElse control.SimpleAudioVolume Is Nothing Then Continue For
                         Dim item As New Session(control, app, device.ID)

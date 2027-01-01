@@ -18,19 +18,17 @@ Public Class Binding
         End Get
     End Property
 
-    Public ReadOnly Property Shortcut As String
-        Get
-            Dim parts As New List(Of String)
-            If Modifiers.HasFlag(ModifierKeys.Control) Then parts.Add("Strg")
-            If Modifiers.HasFlag(ModifierKeys.Alt) Then parts.Add("Alt")
-            If Modifiers.HasFlag(ModifierKeys.Shift) Then parts.Add("Shift")
-            If Modifiers.HasFlag(ModifierKeys.Windows) Then parts.Add("Win")
-            Dim key = KeyInterop.KeyFromVirtualKey(KeyCode)
-            Dim keyName = (New KeyConverter).ConvertToInvariantString(key)
-            parts.Add(If(keyName, key.ToString()))
-            Return String.Join("+", parts)
-        End Get
-    End Property
+    Public Function Shortcut(Optional controlKey As String = "Ctrl") As String
+        Dim parts As New List(Of String)
+        If Modifiers.HasFlag(ModifierKeys.Control) Then parts.Add(controlKey)
+        If Modifiers.HasFlag(ModifierKeys.Alt) Then parts.Add("Alt")
+        If Modifiers.HasFlag(ModifierKeys.Shift) Then parts.Add("Shift")
+        If Modifiers.HasFlag(ModifierKeys.Windows) Then parts.Add("Win")
+        Dim key = KeyInterop.KeyFromVirtualKey(KeyCode)
+        Dim keyName = (New KeyConverter).ConvertToInvariantString(key)
+        parts.Add(If(keyName, key.ToString()))
+        Return String.Join("+", parts)
+    End Function
 
     Public Shared Function CanAssign(code As Integer, modifiers As ModifierKeys) As Boolean
         If code < 1 OrElse code > 254 OrElse CInt(modifiers) < 0 OrElse CInt(modifiers) > 15 Then Return False
@@ -53,6 +51,7 @@ Public Class Preferences
 
     Public Property WindowLeft As Double?
     Public Property WindowTop As Double?
+    Public Property Language As String = "en"
     Public Property StepSize As Integer = 2
     Public Property Bindings As New List(Of Binding) From {
         New Binding With {.Id = "spotify", .Name = "Spotify", .KeyCode = &H7C},
@@ -72,6 +71,7 @@ Public Class Preferences
                             Not String.IsNullOrWhiteSpace(b.Name) AndAlso Binding.CanAssign(b.KeyCode, b.Modifiers) AndAlso
                             seen.Add(b.Id)).ToList()
                     prefs.StepSize = Math.Clamp(prefs.StepSize, 1, 10)
+                    If prefs.Language <> "de" Then prefs.Language = "en"
                     Return prefs
                 End If
             End If
