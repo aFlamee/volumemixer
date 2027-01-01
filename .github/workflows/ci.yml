@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows build and checks
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x
+      - name: Build app and tests
+        run: dotnet build tests/Mixer.Checks.vbproj -c Release -warnaserror
+      - name: Check hotkeys and slider precision
+        run: dotnet run --project tests/Mixer.Checks.vbproj -c Release --no-build -- --no-audio
+      - name: Check Helium integration
+        run: node --test tests/helium.test.mjs
+      - name: Package portable app
+        run: ./scripts/Publish-Portable.ps1

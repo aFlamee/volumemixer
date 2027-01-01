@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest an improvement or describe a setup that needs support.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe your setup and where the current controls get in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you like to happen?
+      description: A specific example helps, especially for a new shortcut or device.
+    validations:
+      required: true
