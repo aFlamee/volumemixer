@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Mixer for Helium" },
+  "description": { "message": "Control the volume of individual tabs in Volume Mixer for Windows." },
+  "connect": { "message": "Connect to Mixer" }
+}

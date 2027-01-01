@@ -11,6 +11,7 @@ Partial Public Class MixRow
     Public Event MuteClicked(id As String)
     Public Property StepSize As Integer
     Private source As Channel
+    Private ui As UiText
     Private syncing As Boolean
     Private dragging As Boolean
     Private shortcut As Binding
@@ -20,16 +21,20 @@ Partial Public Class MixRow
         InitializeComponent()
     End Sub
 
-    Public Sub Display(app As Channel, selected As Boolean, mapping As Binding, available As Boolean)
+    Friend Sub Display(app As Channel, selected As Boolean, mapping As Binding, available As Boolean, labels As UiText)
+        If ui IsNot labels Then
+            ui = labels
+            source = Nothing
+        End If
         If source IsNot Nothing AndAlso source.Name = app.Name AndAlso source.Path = app.Path AndAlso
             source.Volume = app.Volume AndAlso source.Muted = app.Muted AndAlso
             active = selected AndAlso shortcut Is mapping AndAlso Level.IsEnabled = available Then Return
         syncing = True
         If source Is Nothing OrElse source.Name <> app.Name OrElse source.Path <> app.Path Then
             AppImage.Source = Logo(app)
-            AppName.Text = app.Name
-            AppName.ToolTip = app.Name
-            AutomationProperties.SetName(Level, app.Name)
+            AppName.Text = ui.DisplayName(app.Id, app.Name)
+            AppName.ToolTip = AppName.Text
+            AutomationProperties.SetName(Level, AppName.Text)
             AutomationProperties.SetAutomationId(Level, "volume-" & app.Id)
             AutomationProperties.SetAutomationId(Mute, "mute-" & app.Id)
             If app.IsTab Then
@@ -41,8 +46,8 @@ Partial Public Class MixRow
         If source Is Nothing OrElse shortcut IsNot mapping Then
             shortcut = mapping
             Badge.Visibility = If(mapping Is Nothing, Visibility.Collapsed, Visibility.Visible)
-            Badge.Content = If(mapping Is Nothing, Nothing, ShortcutView(mapping, False))
-            Badge.ToolTip = mapping?.Shortcut
+            Badge.Content = If(mapping Is Nothing, Nothing, ShortcutView(mapping, False, ui.ControlKey))
+            Badge.ToolTip = mapping?.Shortcut(ui.ControlKey)
         End If
         source = app
         active = selected
@@ -59,9 +64,9 @@ Partial Public Class MixRow
         Level.Foreground = ColorBrush(If(app.Muted, "Subtle", If(selected, "Accent", "Ink")))
         Level.Opacity = If(app.Muted, 0.48, 1.0)
         Mute.Foreground = ColorBrush(If(app.Muted, "Warning", If(selected, "Accent", "Subtle")))
-        Mute.ToolTip = If(app.Muted, "Ton an", "Stumm")
-        AutomationProperties.SetName(Mute, app.Name & " " & CStr(Mute.ToolTip))
-        Percent.Text = If(available, CInt(Level.Value).ToString() & " %", "Inaktiv")
+        Mute.ToolTip = If(app.Muted, ui.Unmute, ui.Mute)
+        AutomationProperties.SetName(Mute, AppName.Text & " " & CStr(Mute.ToolTip))
+        Percent.Text = If(available, ui.Percent(CInt(Level.Value)), ui.Inactive)
         SpeakerIcon.Data = DirectCast(FindResource(If(app.Muted OrElse app.Volume = 0, "Muted",
                                                       If(app.Volume < 45, "SpeakerLow", "Speaker"))), Media.Geometry)
         syncing = False
@@ -74,7 +79,7 @@ Partial Public Class MixRow
 
     Private Sub ValueChanged(sender As Object, e As RoutedPropertyChangedEventArgs(Of Double))
         If syncing OrElse source Is Nothing Then Return
-        Percent.Text = CInt(e.NewValue).ToString() & " %"
+        Percent.Text = ui.Percent(CInt(e.NewValue))
         RaiseEvent LevelChanged(source.Id, CInt(e.NewValue))
     End Sub
 
@@ -105,7 +110,7 @@ Partial Public Class MixRow
         ' A device or tab can reject a request while the mouse is still captured.
         syncing = True
         Level.Value = source.Volume
-        Percent.Text = source.Volume.ToString() & " %"
+        Percent.Text = ui.Percent(source.Volume)
         syncing = False
     End Sub
 

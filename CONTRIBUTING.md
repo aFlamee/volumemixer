@@ -7,10 +7,10 @@ Reports from other keyboards, audio devices, and browsers are welcome. If a chan
 Use Windows x64, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), and Node.js 22 or later. Node runs the extension tests. There are no npm dependencies.
 
 1. Fork the repository, clone your fork, and create a branch from `main`.
-2. If Mixer is running, choose **Beenden** in its tray menu. A second launch opens the existing instance.
+2. If Mixer is running, choose **Quit** in its tray menu. A second launch opens the existing instance.
 3. From the repository root, run `dotnet run --project Mixer.vbproj -c Release`.
 
-The development build shares settings with the installed app under `%LOCALAPPDATA%\Volumemixer`. Clicking **Erweiterung** registers the running executable as the native host. To switch back, quit the development build, start the installed app, and click **Erweiterung** again.
+The development build shares settings with the installed app under `%LOCALAPPDATA%\Volumemixer`. Clicking **Extension** registers the running executable as the native host. To switch back, quit the development build, start the installed app, and click **Extension** again.
 
 ## Check your change
 

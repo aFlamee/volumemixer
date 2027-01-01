@@ -6,6 +6,8 @@ Ich habe Mixer für meine Keychron V6 Max und meinen Helium-Browser gebaut. Beim
 
 Entpacke die ZIP-Datei und starte **Mixer.exe**. Die portable Ausgabe enthält die .NET-Laufzeit.
 
+Mixer startet auf Englisch. Klicke auf das Zahnrad und wähle unter **Language** die Option **Deutsch**. Die Sprache wechselt sofort. Mixer merkt sich deine Auswahl für den nächsten Start.
+
 Mixer regelt die Lautstärke einzelner Apps unter Windows 10 und 11. Das Fenster bleibt über normalen Desktopfenstern. Windows kann exklusiven Vollbildspielen und geschützten Systemdialogen Vorrang geben.
 
 ## Lautstärke einstellen
@@ -48,6 +50,8 @@ Ohne Erweiterung steuert der Helium-Regler den gesamten Browser. Für einzelne T
 3. Wähle **Entpackte Erweiterung laden** und öffne den Ordner `%LOCALAPPDATA%\Volumemixer\Helium`.
 4. Lade bereits offene Medienseiten neu. Starte die Wiedergabe und wähle den Tab unter Helium im Mixer.
 
+Die Erweiterung verwendet die Sprache von Helium. Bei anderen Sprachen als Deutsch und Englisch erscheint sie auf Englisch. Um eine vorhandene Installation zu aktualisieren, wiederhole Schritt 1 und lade die Erweiterung in Helium neu.
+
 Tab-Regler ändern die Lautstärke der Audio- und Videoelemente auf der Seite. Der gemeinsame Helium-Regler wirkt zusätzlich auf alle Tabs. Reine Web-Audio-Quellen, geschützte Browserseiten und private Fenster haben keinen eigenen Regler. Nach einem Neustart des Mixers kannst du über das Erweiterungssymbol die Verbindung erneuern.
 
 Für Werte über 100 % nutzt die Erweiterung Web Audio. Kopiergeschützte Medien, Live-Streams über `srcObject` und externe Medien ohne passende Freigabe lassen sich im Tab nur bis 100 % regeln.
@@ -58,7 +62,7 @@ Die Erweiterung erkennt Wiedergabe auf HTTP- und HTTPS-Seiten. Sie übergibt Tab
 
 Ziehe die Titelleiste, um das Fenster zu verschieben. **×** legt Mixer in den Infobereich. Ein Klick auf das Symbol öffnet das Fenster. Zum vollständigen Beenden öffne das Kontextmenü des Symbols und wähle **Beenden**.
 
-**Mit Windows starten** startet Mixer nach der Anmeldung im Infobereich. Die Option ist anfangs aus. Mixer speichert Fensterposition, Tasten und Schrittweite in `%LOCALAPPDATA%\Volumemixer\settings.json`.
+**Mit Windows starten** startet Mixer nach der Anmeldung im Infobereich. Die Option ist anfangs aus. Mixer speichert Sprache, Fensterposition, Tasten und Schrittweite in `%LOCALAPPDATA%\Volumemixer\settings.json`.
 
 ## Bauen und testen
 

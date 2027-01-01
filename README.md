@@ -17,9 +17,11 @@ I built this for my own desk. In the middle of a Rainbow Six match, I wanted to 
 2. Start playback in an app. Click its name in Mixer. The green row shows which app the volume keys control.
 3. Turn the knob or press the volume keys. Press mute to toggle sound for the selected app. Select **System** to return to master volume.
 
-The app runs on 64-bit Windows 10 and 11. The interface is currently in German. The panel stays above normal desktop windows. Exclusive fullscreen games and secure Windows dialogs can cover it.
+Mixer starts in English. To switch to German, click the gear and select **Deutsch** under **Language**. Mixer applies the change immediately and remembers your choice.
 
-**×** hides the panel in the system tray. Right-click the tray icon and choose **Beenden** to quit. To start in the tray at sign-in, open the gear menu and turn on **Mit Windows starten**.
+The app runs on 64-bit Windows 10 and 11. The panel stays above normal desktop windows. Exclusive fullscreen games and secure Windows dialogs can cover it.
+
+**×** hides the panel in the system tray. Right-click the tray icon and choose **Quit** to exit. To start in the tray at sign-in, open **Settings** and turn on **Start with Windows**.
 
 ## Use your own keyboard
 
@@ -34,18 +36,20 @@ Any keyboard that sends the standard Windows volume and mute commands can contro
 
 Press a shortcut again to return to system volume. I remapped F16 to Rainbow Six on my machine. The shipped default is **System**.
 
-Open **Einstellungen** with the gear icon. Click a shortcut and press a replacement, or use **+** to pick an executable. **Schrittweite** sets the step size from 1 to 10 percentage points. Mixer registers global hotkeys with Windows and leaves your keyboard firmware alone.
+Open **Settings** with the gear icon. Click a shortcut and press a replacement, or use **+** to pick an executable. **Step size** sets how far the volume moves with each press, from 1 to 10 percentage points. Mixer registers global hotkeys with Windows and leaves your keyboard firmware alone.
 
 ## Control individual Helium tabs
 
 The browser-wide slider works out of the box. For separate tabs, install the optional [Manifest V3 extension](https://github.com/aFlamee/volumemixer/tree/main/helium). I tested the native messaging setup with **Helium**. Other Chromium browsers may use a different host registration.
 
-1. In Mixer, open **Einstellungen** and click **Erweiterung** beside **Helium-Tabs**. Mixer opens the extension folder and registers its current executable for your Windows account.
+1. In Mixer, open **Settings** and click **Extension** beside **Helium tabs**. Mixer opens the extension folder and registers its current executable for your Windows account.
 2. In Helium, open `chrome://extensions` and enable **Developer mode**.
 3. Choose **Load unpacked** and select `%LOCALAPPDATA%\Volumemixer\Helium`.
 4. Reload any media pages you already had open. Play a video or audio clip, then select its row under Helium.
 
-The Helium slider affects every tab. Each tab slider controls the audio and video elements on that page. Private windows, browser pages, and sites that use only Web Audio have no separate row. If you move Mixer, repeat step 1 to update the executable path.
+The extension uses Helium's display language and falls back to English. To update an existing installation, repeat step 1 and reload the extension in Helium. Repeat step 1 if you move Mixer to a different folder.
+
+The Helium slider affects every tab. Each tab slider controls the audio and video elements on that page. Private windows, browser pages, and sites that use only Web Audio have no separate row.
 
 The extension runs on HTTP and HTTPS pages to detect playback. It sends playing tab titles, IDs, volume, mute state, and command status to the local app through Native Messaging. Mixer keeps titles in memory and sends no data to a remote service.
 

@@ -33,18 +33,20 @@ Friend NotInheritable Class Helium
 
     Public Shared Function Install() As String
         Dim folder = Path.Combine(Preferences.Folder, "Helium")
-        Directory.CreateDirectory(folder)
-        For Each file In {"manifest.json", "media.js", "worker.js", "icon.png"}
+        For Each file In {"manifest.json", "media.js", "worker.js", "icon.png",
+                          "_locales\en\messages.json", "_locales\de\messages.json"}
+            Dim destination = Path.Combine(folder, file)
+            Directory.CreateDirectory(Path.GetDirectoryName(destination))
             Using embedded = GetType(Helium).Assembly.GetManifestResourceStream("Helium." & file)
                 If embedded Is Nothing Then Throw New FileNotFoundException(file)
-                Using output = IO.File.Create(Path.Combine(folder, file))
+                Using output = IO.File.Create(destination)
                     embedded.CopyTo(output)
                 End Using
             End Using
         Next
         Dim manifest = Path.Combine(Preferences.Folder, "helium-host.json")
         Dim settings = New With {
-            .name = Host, .description = "Mixer für Helium", .type = "stdio",
+            .name = Host, .description = "Mixer for Helium", .type = "stdio",
             .path = Environment.ProcessPath, .allowed_origins = {Origin}}
         File.WriteAllText(manifest, JsonSerializer.Serialize(settings))
         Using key = Registry.CurrentUser.CreateSubKey(HostKey)

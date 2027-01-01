@@ -18,6 +18,17 @@ test('the bundled extension matches the native host and desktop version', () => 
   }
 })
 
+test('Helium can resolve the extension labels in English and German', () => {
+  assert.equal(manifest.default_locale, 'en')
+  for (const locale of ['en', 'de']) {
+    const messages = JSON.parse(read('helium/_locales/' + locale + '/messages.json'))
+    for (const label of [manifest.name, manifest.description, manifest.action.default_title]) {
+      const [, key] = /^__MSG_(.+)__$/.exec(label)
+      assert.ok(messages[key].message.trim())
+    }
+  }
+})
+
 function event() {
   const listeners = []
   return {
