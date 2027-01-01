@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WPF reads per-monitor DPI awareness from the application manifest. -->
+    <NoWarn>$(NoWarn),WFAC010</NoWarn>
+    <RootNamespace>Mixer</RootNamespace>
+    <StartupObject>Mixer.Program</StartupObject>
+    <OptionStrict>On</OptionStrict>
+    <ApplicationIcon>assets\mixer.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Mixer</AssemblyName>
+    <Product>Mixer</Product>
+    <Description>Lautstärkemixer für Windows</Description>
+    <Version>1.1.0</Version>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.4.0" />
+    <Resource Include="assets\*.ttf" />
+    <Resource Include="assets\mixer.ico" />
+    <EmbeddedResource Include="helium\*" LogicalName="Helium.%(Filename)%(Extension)" />
+    <Content Include="assets\*.txt" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Compile Remove="tests\**\*.vb" />
+    <InternalsVisibleTo Include="Mixer.Checks" />
+  </ItemGroup>
+</Project>

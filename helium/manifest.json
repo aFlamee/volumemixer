@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Mixer für Helium",
+  "version": "1.1.0",
+  "description": "Lautstärke für einzelne Tabs im Windows-Mixer.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoD9OPtXKkWRJ9woHQqAjrRA/dnRGtDpmV1TtjhkrgoykKPnTMQ9eTnVHuTYPK51LBOS0l2DXHoGWg7a2uxQx3S+YaXXs65qaz4q3X7bY9w1gpop81O0McRmejf1Pz4ecja7429bkQemmuy1Lh7ud4nZrkcwZ0smGODnrynbj47EV06laqbC1uq/Y5ZjgL3FRRI9mYMBOpAzJ6OzFODm39h8hx/RDWH5FILyfyDVxxaZOvKWtha5cgjkgCq3GSv7uivwuGs3G4s1iiBsOoRZtHCLIoEPUgwMyQRvAbCm9JHgkItrpo6B8179GB0TgDE94zSt6uJZKzRutiAeQdWvIUwIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Mixer verbinden"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "js": [
+        "media.js"
+      ]
+    }
+  ]
+}

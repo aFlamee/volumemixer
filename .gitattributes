@@ -1,0 +1,12 @@
+* text=auto
+*.vb text eol=lf
+*.xaml text eol=lf
+*.vbproj text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.ps1 text eol=crlf
+*.ico binary
+*.png binary
+*.ttf binary

@@ -1,0 +1,119 @@
+<Window x:Class="MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mixer" Icon="/assets/mixer.ico" Width="406" SizeToContent="Height"
+        FontFamily="{StaticResource NormalFace}" FontSize="13" Foreground="{StaticResource Ink}"
+        TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True"
+        Background="Transparent" WindowStyle="None" AllowsTransparency="True"
+        Topmost="True" ResizeMode="NoResize" ShowActivated="False"
+        SourceInitialized="Ready" SizeChanged="WindowResized" PreviewKeyDown="KeyPressed"
+        StateChanged="WindowStateChanged" Deactivated="CancelCapture" Closing="ClosingWindow">
+    <Grid Margin="16">
+        <Border Background="#D0000000" CornerRadius="16" Margin="2,2,2,1" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity=".48" Direction="270"/>
+            </Border.Effect>
+        </Border>
+        <Border Background="{StaticResource Panel}" BorderBrush="#414449" BorderThickness="1" CornerRadius="15">
+            <StackPanel Margin="10,0,10,10">
+                <Grid Height="54" Background="Transparent" MouseLeftButtonDown="MoveWindow">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                        <Path x:Name="Brand" Data="{StaticResource Mark}" Style="{StaticResource Glyph}"
+                              StrokeThickness="3" Stroke="{StaticResource Accent}" Margin="11,1,10,0"/>
+                        <Button x:Name="BackButton" AutomationProperties.Name="Zurück" ToolTip="Zurück"
+                                Style="{StaticResource ToolButton}" Margin="1,0,5,0" Visibility="Collapsed" Click="ToggleSettings">
+                            <Path Data="{StaticResource Back}" Style="{StaticResource Glyph}" Margin="-6,0,0,0"/>
+                        </Button>
+                        <TextBlock x:Name="Heading" Text="Mixer" FontFamily="{StaticResource StrongFace}"
+                                   FontSize="17" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,1,0">
+                        <Button x:Name="SettingsButton" Style="{StaticResource ToolButton}" Click="ToggleSettings"
+                                ToolTip="Einstellungen" AutomationProperties.Name="Einstellungen">
+                            <Path Data="{StaticResource Gear}" Style="{StaticResource Glyph}"/>
+                        </Button>
+                        <Button x:Name="HideButton" Style="{StaticResource ToolButton}" Click="HideMixer"
+                                ToolTip="In den Infobereich" AutomationProperties.Name="In den Infobereich">
+                            <Path Data="{StaticResource Close}" Style="{StaticResource Glyph}"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <TextBlock x:Name="Notice" Visibility="Collapsed" Foreground="{StaticResource Warning}"
+                           TextWrapping="Wrap" Margin="10,0,10,10" FontSize="12"/>
+                <StackPanel x:Name="MixerPage">
+                    <StackPanel x:Name="MasterHost"/>
+                    <Border x:Name="Separator" Height="1" Background="{StaticResource Line}" Margin="10,7,10,7"/>
+                    <ScrollViewer x:Name="AppScroll" MaxHeight="392" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <StackPanel x:Name="AppHost"/>
+                    </ScrollViewer>
+                    <TextBlock x:Name="EmptyMessage" Margin="10,12,10,15" HorizontalAlignment="Center"
+                               Foreground="{StaticResource Subtle}" Text="Keine Wiedergabe"/>
+                </StackPanel>
+                <ScrollViewer x:Name="SettingsPage" MaxHeight="540" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False" Visibility="Collapsed">
+                    <StackPanel Margin="10,0,8,2">
+                        <Grid Height="32">
+                            <TextBlock Text="Hotkeys" Foreground="{StaticResource Subtle}" FontSize="12"
+                                       FontFamily="{StaticResource StrongFace}" VerticalAlignment="Center"/>
+                            <Button x:Name="AddButton" HorizontalAlignment="Right" Style="{StaticResource ToolButton}"
+                                    Click="AddProgram" AutomationProperties.Name="App hinzufügen" ToolTip="App hinzufügen">
+                                <Path Style="{StaticResource Glyph}" Data="{StaticResource Add}"/>
+                            </Button>
+                        </Grid>
+                        <StackPanel x:Name="MappingList" Margin="0,1,0,4"/>
+                        <Border Background="{StaticResource Line}" Height="1" Margin="0,7,0,9"/>
+                        <Grid Height="42">
+                            <TextBlock VerticalAlignment="Center" Text="Schrittweite"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="Lower" Style="{StaticResource ToolButton}" Click="ChangeStep"
+                                        AutomationProperties.Name="Kleinere Schritte">
+                                    <Path Data="{StaticResource Minus}" Style="{StaticResource Glyph}" />
+                                </Button>
+                                <TextBlock x:Name="StepLabel" TextAlignment="Center" Width="42" VerticalAlignment="Center"/>
+                                <Button x:Name="Higher" Style="{StaticResource ToolButton}" Click="ChangeStep"
+                                        AutomationProperties.Name="Größere Schritte">
+                                    <Path Data="{StaticResource Add}" Style="{StaticResource Glyph}"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Height="42">
+                            <TextBlock VerticalAlignment="Center" Text="Mit Windows starten"/>
+                            <CheckBox x:Name="AutoStart" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                      AutomationProperties.Name="Mit Windows starten" Cursor="Hand" Margin="0,0,5,0" Click="ChangeAutostart">
+                                <CheckBox.Template>
+                                    <ControlTemplate TargetType="CheckBox">
+                                        <Border x:Name="Toggle" Background="#464B55" Height="21" Width="37" CornerRadius="11">
+                                            <Ellipse x:Name="Indicator" Fill="{StaticResource Ink}" Margin="3"
+                                                     Width="15" HorizontalAlignment="Left"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Indicator" Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter TargetName="Indicator" Property="Fill" Value="{StaticResource Panel}"/>
+                                                <Setter TargetName="Toggle" Property="Background" Value="{StaticResource Accent}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Toggle" Property="Opacity" Value=".85"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </CheckBox.Template>
+                            </CheckBox>
+                        </Grid>
+                        <Grid Height="42">
+                            <TextBlock VerticalAlignment="Center" Text="Helium-Tabs"/>
+                            <Button x:Name="HeliumButton" Click="OpenExtension" HorizontalAlignment="Right" Padding="8,4,5,4"
+                                    AutomationProperties.Name="Helium-Erweiterung öffnen">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="BridgeStatus" Text="Erweiterung" FontSize="12" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource External}" Style="{StaticResource Glyph}"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
