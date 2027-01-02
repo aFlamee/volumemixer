@@ -21,6 +21,12 @@ Mixer starts in English. To switch to German, click the gear and select **Deutsc
 
 The app runs on 64-bit Windows 10 and 11. The panel stays above normal desktop windows. Exclusive fullscreen games and secure Windows dialogs can cover it.
 
+<img src="docs/floating-logo.png" align="right" width="56" alt="Floating Mixer logo">
+
+Click the green logo next to **Mixer** to collapse the panel. Drag the floating logo where you want it. Click it again to reopen the panel. Your volume keys still control the selected app while the panel is collapsed.
+
+Drag an app's logo up or down to move its row. Mixer remembers the order. **System** stays at the top, and Helium's tabs move with Helium.
+
 **×** hides the panel in the system tray. Right-click the tray icon and choose **Quit** to exit. To start in the tray at sign-in, open **Settings** and turn on **Start with Windows**.
 
 ## Use your own keyboard
@@ -34,7 +40,7 @@ Any keyboard that sends the standard Windows volume and mute commands can contro
 | □ | F15 | Helium |
 | × | F16 | System |
 
-Press a shortcut again to return to system volume. I remapped F16 to Rainbow Six on my machine. The shipped default is **System**.
+Pressing the same shortcut again keeps the app selected. To control system volume, click **System** or press its shortcut. F16 selects **System** by default. I remapped it to Rainbow Six on my machine.
 
 Open **Settings** with the gear icon. Click a shortcut and press a replacement, or use **+** to pick an executable. **Step size** sets how far the volume moves with each press, from 1 to 10 percentage points. Mixer registers global hotkeys with Windows and leaves your keyboard firmware alone.
 
@@ -55,7 +61,9 @@ The extension runs on HTTP and HTTPS pages to detect playback. It sends playing 
 
 ## Adjust quiet audio
 
-The slider snaps gently every 10 points. **Shift + mouse wheel** or the arrow keys move one point at a time. The amber half adds gain up to **200%**, about 6 dB for a quiet signal. Start low, especially with headphones.
+Drag the slider toward a 10% mark and it snaps into place within two percentage points. For a value like 49% or 51%, click directly on the slider, drag again from 50%, or hold **Shift** as you drag. **Shift + mouse wheel** and the arrow keys move one point at a time.
+
+The amber half adds gain up to **200%**, about 6 dB for a quiet signal. Start low, especially with headphones.
 
 Above 100%, Mixer captures the selected app's audio locally, limits peaks, and plays it through the same output. This can add latency. While boost is active, the app appears near zero in the Windows volume mixer. Changing its Windows level ends boost. Mixer restores the previous level on exit, or on the next launch after a crash.
 

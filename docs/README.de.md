@@ -10,9 +10,15 @@ Mixer startet auf Englisch. Klicke auf das Zahnrad und wähle unter **Language**
 
 Mixer regelt die Lautstärke einzelner Apps unter Windows 10 und 11. Das Fenster bleibt über normalen Desktopfenstern. Windows kann exklusiven Vollbildspielen und geschützten Systemdialogen Vorrang geben.
 
+<img src="floating-logo.png" align="right" width="56" alt="Eingeklappter Mixer">
+
+Klicke auf das grüne Logo neben **Mixer**, um das Fenster einzuklappen. Ziehe das Logo an die gewünschte Stelle. Ein weiterer Klick öffnet das Fenster wieder. Die Lautstärketasten steuern auch bei eingeklapptem Fenster die ausgewählte App.
+
+Ziehe das Logo einer App nach oben oder unten, um ihre Zeile zu verschieben. Mixer merkt sich die Reihenfolge. **System** bleibt ganz oben. Die Tabs von Helium verschieben sich zusammen mit Helium.
+
 ## Lautstärke einstellen
 
-Ziehe den Regler oder drehe das Mausrad darüber. Die kleinen Striche markieren jeweils 10 Prozentpunkte. Der Regler rastet erst weniger als 0,72 Prozentpunkte vor oder hinter einem Strich ein. Mit **Umschalt + Mausrad** oder den **Pfeiltasten** änderst du den Wert um einen Punkt.
+Beim Ziehen rastet der Regler bis zu zwei Prozentpunkte vor und nach jedem Zehnerschritt ein. Für 49 % oder 51 % klickst du direkt auf die gewünschte Stelle, ziehst erneut von 50 % aus oder hältst beim Ziehen **Umschalt** gedrückt. Mit **Umschalt + Mausrad** oder den **Pfeiltasten** änderst du den Wert um einen Punkt.
 
 Der orangegelbe Bereich reicht von 100 bis 200 %. Bei 200 % verdoppelt Mixer die Signalamplitude leiser Passagen. Das entspricht etwa 6 dB mehr Pegel. Mixer begrenzt laute Spitzen. **System** und **Systemtöne** enden bei 100 %.
 
@@ -29,7 +35,7 @@ Während der Verstärkung zeigt der Windows-Lautstärkemixer für die App einen 
 | □ Quadrat | F15 | Helium |
 | × Kreuz | F16 | System |
 
-Drücke eine Taste oder klicke im Mixer auf einen App-Namen. Die grüne Zeile zeigt, welche Lautstärke der Drehknopf regelt. Drücke den Knopf zum Stummschalten. Ein zweiter Druck auf die gewählte Symboltaste schaltet zurück auf **System**. Die Tabelle zeigt die Belegung vor eigenen Änderungen.
+Drücke eine Taste oder klicke im Mixer auf einen App-Namen. Die grüne Zeile zeigt, welche Lautstärke der Drehknopf regelt. Drücke den Knopf zum Stummschalten. Drückst du dieselbe Taste erneut, bleibt die App ausgewählt. Für die Gesamtlautstärke klickst du auf **System** oder drückst die dafür belegte Taste.
 
 Während eine App ausgewählt ist, steuern auch andere Windows-Lautstärketasten diese App. Hat sie noch keine Audiositzung, bleibt die Gesamtlautstärke beim Drehen unverändert. Mixer startet die App nicht selbst.
 
@@ -62,7 +68,7 @@ Die Erweiterung erkennt Wiedergabe auf HTTP- und HTTPS-Seiten. Sie übergibt Tab
 
 Ziehe die Titelleiste, um das Fenster zu verschieben. **×** legt Mixer in den Infobereich. Ein Klick auf das Symbol öffnet das Fenster. Zum vollständigen Beenden öffne das Kontextmenü des Symbols und wähle **Beenden**.
 
-**Mit Windows starten** startet Mixer nach der Anmeldung im Infobereich. Die Option ist anfangs aus. Mixer speichert Sprache, Fensterposition, Tasten und Schrittweite in `%LOCALAPPDATA%\Volumemixer\settings.json`.
+**Mit Windows starten** startet Mixer nach der Anmeldung im Infobereich. Die Option ist anfangs aus. Mixer speichert Sprache, Fensterposition, App-Reihenfolge, Tasten und Schrittweite in `%LOCALAPPDATA%\Volumemixer\settings.json`.
 
 ## Bauen und testen
 

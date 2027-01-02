@@ -13,9 +13,15 @@ Partial Public Class MixRow
     Private source As Channel
     Private ui As UiText
     Private syncing As Boolean
-    Private dragging As Boolean
+    Private dragStart As Integer?
     Private shortcut As Binding
     Private active As Boolean
+
+    Friend ReadOnly Property App As Channel
+        Get
+            Return source
+        End Get
+    End Property
 
     Public Sub New()
         InitializeComponent()
@@ -55,7 +61,7 @@ Partial Public Class MixRow
         Level.Maximum = app.Maximum
         Mute.IsEnabled = available
         AppImage.Opacity = If(available AndAlso Not app.Muted, 1, 0.55)
-        If Not dragging Then Level.Value = app.Volume
+        If Not dragStart.HasValue Then Level.Value = app.Volume
         Surface.Background = If(selected, ColorBrush("Active"), Media.Brushes.Transparent)
         Badge.Background = ColorBrush(If(selected, "ActiveKey", "Line"))
         Badge.Foreground = ColorBrush(If(selected, "Accent", "Subtle"))
@@ -86,18 +92,21 @@ Partial Public Class MixRow
     Private Sub StartAdjusting(sender As Object, e As MouseButtonEventArgs)
         e.Handled = True
         Level.Focus()
-        dragging = Level.CaptureMouse()
+        If Not Level.CaptureMouse() Then Return
+        Dim initial = Level.ReadPointer(e.GetPosition(Level).X)
+        dragStart = initial
         If Not active Then RaiseEvent Picked(source.Id)
-        MoveThumb(sender, e)
+        Level.Value = initial
     End Sub
 
     Private Sub MoveThumb(sender As Object, e As MouseEventArgs)
-        If Not dragging Then Return
-        Level.Value = Level.ReadPointer(e.GetPosition(Level).X)
+        If Not dragStart.HasValue Then Return
+        Dim fine = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)
+        Level.Value = Level.ReadPointer(e.GetPosition(Level).X, If(fine, Nothing, dragStart))
     End Sub
 
     Private Sub EndAdjusting(sender As Object, e As MouseButtonEventArgs)
-        If dragging Then
+        If dragStart.HasValue Then
             MoveThumb(sender, e)
             Level.ReleaseMouseCapture()
             e.Handled = True
@@ -105,7 +114,7 @@ Partial Public Class MixRow
     End Sub
 
     Private Sub ReleaseThumb(sender As Object, e As MouseEventArgs)
-        dragging = False
+        dragStart = Nothing
         If source Is Nothing OrElse Level.Value = source.Volume Then Return
         ' A device or tab can reject a request while the mouse is still captured.
         syncing = True

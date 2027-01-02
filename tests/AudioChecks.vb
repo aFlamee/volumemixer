@@ -4,6 +4,7 @@ Imports System.Windows.Input
 Imports System.Windows.Threading
 Imports NAudio.CoreAudioApi
 Imports NAudio.Wave
+Imports Wpf = System.Windows
 
 Module AudioChecks
     Private last As New List(Of Channel)
@@ -31,6 +32,8 @@ Module AudioChecks
         Check(keys.Select(Function(b) b.KeyCode).SequenceEqual({124, 125, 126, 127}), "F13 to F16")
         Check(keys.Select(Function(b) b.Caption).SequenceEqual({"○", "△", "□", "×"}), "Keychron symbols")
         CheckLanguage()
+        CheckLogoPosition()
+        CheckAppOrder()
         CheckSlider()
         If args.Contains("--no-audio") Then Return
         Dim folder = Directory.CreateTempSubdirectory("Mixer-Checks-")
@@ -54,20 +57,52 @@ Module AudioChecks
               german.DisplayName("tab:8", "System sounds") = "System sounds", "Translate system sounds by ID only")
     End Sub
 
+    Private Sub CheckLogoPosition()
+        Dim work As New Wpf.Rect(-1920, 0, 1920, 1040)
+        Dim anchor As New Wpf.Point(-100, 940)
+        Dim panel = MainWindow.WindowPosition(work, New Wpf.Size(406, 423), anchor)
+        Check(panel = New Wpf.Point(-408, 615), "The expanded mixer fits above the taskbar on the logo's monitor")
+        Dim logo = MainWindow.WindowPosition(work, New Wpf.Size(88, 88), anchor)
+        Check(logo = anchor, "Collapsing returns the logo to its drop position")
+    End Sub
+
+    Private Sub CheckAppOrder()
+        Dim saved As New List(Of String) From {"spotify", "discord", "helium"}
+        Dim visible As New List(Of String) From {"spotify", "helium", "steam"}
+        Dim moved = MainWindow.MoveApp(saved, visible, 2, 0)
+        Check(moved.SequenceEqual({"steam", "spotify", "discord", "helium"}), "Moving a new app keeps offline apps in order")
+        Check(saved(0) = "spotify", "Previewing a move leaves the saved order intact")
+        Check(MainWindow.MoveApp(saved, visible, 0, 2).SequenceEqual({"discord", "helium", "steam", "spotify"}),
+              "Dragging down places the app after the destination")
+    End Sub
+
     Private Sub CheckSlider()
         For Each width In {212, 220, 224, 227, 240, 244, 247, 280, 305, 366, 488}
             For Each offset In {0.0, 0.25, 0.5, 0.75}
                 Dim reached As New HashSet(Of Integer)
                 For pixel = -1 To width + 1
-                    reached.Add(VolumeSlider.Snap((pixel + offset) / width, width, 200))
+                    reached.Add(VolumeSlider.Snap((pixel + offset) / width, 200))
                 Next
                 If Not reached.SetEquals(Enumerable.Range(0, 201)) Then Throw New InvalidOperationException($"Width {width} at offset {offset}")
             Next
         Next
         Console.WriteLine("OK  All 201 values reachable on app and tab sliders at multiple pixel offsets")
-        Check(VolumeSlider.Snap(49.4 / 200, 247, 200) = 50, "Close to 50 snaps")
-        For Each value In {19, 21, 49, 51, 99, 101, 149, 151}
-            Check(VolumeSlider.Snap(value / 200, 247, 200) = value, $"Exact {value} stays selectable")
+        For Each maximum In {100, 200}
+            For mark = 10 To maximum - 10 Step 10
+                For Each side In {-1, 1}
+                    Dim near = (mark + side * 1.9) / maximum
+                    If VolumeSlider.Snap(near, maximum, mark + side * 5) <> mark OrElse
+                       VolumeSlider.Snap(near, maximum, mark) <> mark + side * 2 Then
+                        Throw New InvalidOperationException($"Drag to {mark} and fine adjustment on a {maximum}% slider")
+                    End If
+                Next
+            Next
+        Next
+        Console.WriteLine("OK  Drags snap from both sides and new drags can leave each mark")
+        Check(VolumeSlider.Snap(49.4 / 200, 200, 40) = 50, "Dragging close to 50 snaps")
+        For value = 41 To 49
+            Dim pixel = Math.Round(value * 247 / 200)
+            Check(VolumeSlider.Snap(pixel / 247, 200) = value, $"Clicking the closest pixel selects {value}")
         Next
     End Sub
 

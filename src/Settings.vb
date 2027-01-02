@@ -127,7 +127,9 @@ Partial Public Class MainWindow
     Private Sub KeyPressed(sender As Object, e As KeyEventArgs)
         Dim pressed = If(e.Key = Key.System, e.SystemKey, e.Key)
         If pressed = Key.Escape Then
-            If capturing IsNot Nothing Then
+            If movingRow IsNot Nothing Then
+                AppScroll.ReleaseMouseCapture()
+            ElseIf capturing IsNot Nothing Then
                 CancelCapture()
             ElseIf SettingsPage.IsVisible Then
                 ShowSettings(False)

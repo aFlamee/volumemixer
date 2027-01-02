@@ -12,18 +12,20 @@ Public Class VolumeSlider
     Private ReadOnly ordinaryTick As Brush = ColorBrush("Tick")
     Private ReadOnly warmTick As Brush = ColorBrush("BoostTick")
 
-    ' Keep at least one full pixel between the magnetic zone and the next rounding boundary.
-    Public Shared Function Snap(position As Double, pixels As Double, maximum As Integer) As Integer
+    Public Shared Function Snap(position As Double, maximum As Integer, Optional dragStart As Integer? = Nothing) As Integer
         Dim raw = Math.Clamp(position, 0, 1) * maximum
         Dim mark = CInt(Math.Round(raw / 10)) * 10
-        Dim radius = Math.Min(0.72, 1.5 - maximum / Math.Max(1, pixels))
-        If Math.Abs(mark - raw) < radius Then Return mark
+        ' Pull a drag onto a mark, but let a fresh drag starting there move one point at a time.
+        Const pull As Double = 2
+        If dragStart.HasValue AndAlso Math.Abs(dragStart.Value - mark) > pull AndAlso
+           Math.Abs(mark - raw) <= pull Then Return mark
+
         Return CInt(Math.Round(raw, MidpointRounding.AwayFromZero))
     End Function
 
-    Public Function ReadPointer(x As Double) As Integer
+    Public Function ReadPointer(x As Double, Optional dragStart As Integer? = Nothing) As Integer
         Dim span = Math.Max(1, ActualWidth - Edge * 2)
-        Return Snap((x - Edge) / span, span * VisualTreeHelper.GetDpi(Me).DpiScaleX, CInt(Maximum))
+        Return Snap((x - Edge) / span, CInt(Maximum), dragStart)
     End Function
 
     Protected Overrides Sub OnValueChanged(oldValue As Double, newValue As Double)
@@ -52,6 +54,10 @@ Public Class VolumeSlider
 
         For tick = 0 To CInt(Maximum) Step 10
             Dim at = Math.Round(Edge + span * tick / Maximum)
+            If Value = tick Then
+                dc.DrawRoundedRectangle(knob, Nothing, New Rect(at - 1.5, 15, 3, 6), 1.5, 1.5)
+                Continue For
+            End If
             Dim major = tick Mod 50 = 0
             Dim transition = tick = 100 AndAlso Maximum > 100
             Dim color = If(transition, amber, If(tick > 100, warmTick, ordinaryTick))

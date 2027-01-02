@@ -14,7 +14,7 @@
     <AssemblyName>Mixer</AssemblyName>
     <Product>Mixer</Product>
     <Description>Volume Mixer for Windows</Description>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>

@@ -2,6 +2,8 @@ Friend Class UiText
     Public ReadOnly Property Back As String
     Public ReadOnly Property Settings As String
     Public ReadOnly Property Hide As String
+    Public ReadOnly Property CollapseMixer As String
+    Public ReadOnly Property MoveLogo As String
     Public ReadOnly Property OpenMixer As String
     Public ReadOnly Property Quit As String
     Public ReadOnly Property NoDevice As String
@@ -40,6 +42,8 @@ Friend Class UiText
         Back = If(de, "Zurück", "Back")
         Settings = If(de, "Einstellungen", "Settings")
         Hide = If(de, "In den Infobereich", "Hide in system tray")
+        CollapseMixer = If(de, "Mixer einklappen", "Collapse Mixer")
+        MoveLogo = If(de, "Klicken zum Öffnen, ziehen zum Verschieben", "Click to open Mixer, drag to move")
         OpenMixer = If(de, "Mixer öffnen", "Open Mixer")
         Quit = If(de, "Beenden", "Quit")
         NoDevice = If(de, "Kein Ausgabegerät", "No output device")

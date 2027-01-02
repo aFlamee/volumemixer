@@ -20,7 +20,7 @@ try {
         'assets/NET-Desktop-Lizenz.txt' = "$desktop/LICENSE"
     }
     foreach ($path in @('LICENSE', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md',
-            'docs/README.de.md', 'docs/mixer.png', 'docs/settings.png', 'assets/icon.svg',
+            'docs/README.de.md', 'docs/mixer.png', 'docs/settings.png', 'docs/floating-logo.png', 'assets/icon.svg',
             'assets/Manrope-Lizenz.txt', 'assets/NAudio-Lizenz.txt')) {
         $files[$path] = $path
     }
