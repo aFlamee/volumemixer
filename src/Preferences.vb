@@ -53,6 +53,7 @@ Public Class Preferences
     Public Property WindowTop As Double?
     Public Property Language As String = "en"
     Public Property StepSize As Integer = 2
+    Public Property AppOrder As New List(Of String)
     Public Property Bindings As New List(Of Binding) From {
         New Binding With {.Id = "spotify", .Name = "Spotify", .KeyCode = &H7C},
         New Binding With {.Id = "discord", .Name = "Discord", .KeyCode = &H7D},
@@ -71,6 +72,7 @@ Public Class Preferences
                             Not String.IsNullOrWhiteSpace(b.Name) AndAlso Binding.CanAssign(b.KeyCode, b.Modifiers) AndAlso
                             seen.Add(b.Id)).ToList()
                     prefs.StepSize = Math.Clamp(prefs.StepSize, 1, 10)
+                    If prefs.AppOrder Is Nothing Then prefs.AppOrder = New List(Of String)()
                     If prefs.Language <> "de" Then prefs.Language = "en"
                     Return prefs
                 End If
